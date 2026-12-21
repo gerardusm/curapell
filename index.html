@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rutina Curapell</title>
+<meta name="claude:search" content="Prototip de webapp mòbil per seguir una rutina facial amb un aparell de radiofreqüència i DMA. Guia pas a pas per zones de la cara amb temporitzador circular, il·lustració de la zona a tractar i calendari de sessions setmanals on es poden moure les sessions arrossegant-les. Semblant a una app de temporitzador d'entrenament o de cura de la pell.">
+<meta name="theme-color" content="#ff6a13">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preload" as="image" href="face.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141210);--ink:light-dark(#1c1a19,#f3efea);--mut:light-dark(#6b6560,#aaa39c);--line:light-dark(#ebe6e1,#2c2824);--card:light-dark(#f6f2ee,#1f1b18);--rf:#ff6a13;--rfs:light-dark(#fff0e6,#3a1d0b);--dma:#2b63ff;--dmas:light-dark(#e8eeff,#111c40);--skin:light-dark(#fffaf6,#fff6ef)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px}
+button:focus-visible{outline:3px solid var(--dma);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.08}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 96px}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0 10px}
+header.top b{font-size:22px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}header.top b img{height:32px;width:32px}
+header.top span{color:var(--mut);font-size:14px}
+.hero{background:var(--rf);color:#241000;border-radius:28px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px);gap:12px;align-items:center}
+.hero.rest{background:var(--card);color:var(--ink)}
+.hero h1{font-size:clamp(32px,8vw,46px);font-weight:800;letter-spacing:-.03em}
+.hero p{margin:6px 0 0;font-size:16px}
+.hero .face{width:100%;max-width:150px;justify-self:end}
+.go{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn svg{width:20px;height:20px;flex:none}
+.btn{background:#1c1a19;color:#fff;border-radius:999px;padding:12px 22px;font-weight:800;font-size:17px;display:inline-flex;gap:8px;align-items:center}
+.hero.rest .btn{background:var(--ink);color:var(--bg)}
+.seg{display:inline-flex;background:rgba(0,0,0,.12);border-radius:999px;padding:3px}
+.hero.rest .seg{background:var(--line)}
+.seg button{border-radius:999px;padding:0 14px;font-size:14px;font-weight:600;min-height:38px}
+.seg button[aria-pressed=true]{background:#fff;color:#1c1a19}
+h2{font-size:22px;font-weight:800;margin:30px 0 12px;letter-spacing:-.02em}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.week div{background:var(--card);border-radius:16px;padding:10px 0;text-align:center;font-size:14px;color:var(--mut)}
+.week b{display:block;font-size:19px;color:var(--ink)}
+.week i{display:block;width:10px;height:10px;border-radius:50%;margin:6px auto 0;border:2px solid transparent}
+.week .s{background:var(--rfs);color:var(--ink);box-shadow:inset 0 0 0 2px var(--rf)}.week .s i{background:var(--rf)}
+.week .d{background:var(--rf);color:#241000}.week .d b{color:#241000}.week .d i{background:#fff}
+.week .s.m{background:var(--dmas);box-shadow:inset 0 0 0 2px var(--dma)}.week .s.m i{background:var(--dma)}.week .d.m{background:var(--dma);color:#fff}.week .d.m b{color:#fff}
+.week .t{outline:3px solid var(--ink);outline-offset:2px}
+.grp{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:18px 0 8px;flex-wrap:wrap}
+.grp h3{font-size:17px}
+.grp small{color:var(--mut);font-size:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.row span{font-weight:600}
+.row em{font-style:normal;color:var(--mut);font-size:14px;text-align:right}
+.bar{grid-column:1/-1;height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.bar u{display:block;height:100%;border-radius:8px}
+.phase{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:6px}
+.phase div{border-radius:18px;padding:14px}
+.phase b{display:block;font-size:17px}
+.phase small{font-size:14px}
+.note{color:var(--mut);font-size:14px;margin-top:10px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:6px 16px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:200px;border-radius:14px;font-weight:600;color:var(--mut)}
+nav button[aria-current=page]{background:var(--card);color:var(--ink)}
+/* calendar */
+.mhead{display:flex;align-items:center;justify-content:space-between;margin:18px 0 10px}
+.mhead h1{font-size:clamp(28px,7vw,40px);font-weight:800;letter-spacing:-.03em;text-transform:capitalize}
+.mhead div{display:flex;gap:6px}
+.ico{width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+.ico svg{width:20px;height:20px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .h{text-align:center;font-size:13px;color:var(--mut);padding:4px 0}
+.cal button{aspect-ratio:1;border-radius:14px;background:transparent;color:var(--mut);font-weight:500;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:0;padding:0}
+.cal button i{width:8px;height:8px;border-radius:50%;border:2px solid transparent}
+.cal .s{background:var(--rfs);color:var(--ink);font-weight:800;font-size:18px;box-shadow:inset 0 0 0 2px var(--rf)}.cal .s i{background:var(--rf)}
+.cal .s.m{background:var(--dmas);box-shadow:inset 0 0 0 2px var(--dma)}.cal .s.m i{background:var(--dma)}
+.cal .d{background:var(--rf);color:#241000}.cal .d i{background:#fff}.cal .d.m{background:var(--dma);color:#fff}
+.cal .mv{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.cal .over{outline:3px dashed var(--ink);outline-offset:1px;background:var(--rfs);color:var(--ink)}
+.cal .lift{opacity:.35}
+.ghost{position:fixed;z-index:20;pointer-events:none;width:54px;height:54px;border-radius:16px;background:var(--rf);color:#241000;display:grid;place-items:center;font-weight:800;font-size:20px;transform:translate(-50%,-70%);box-shadow:0 10px 24px rgba(0,0,0,.28)}
+.ghost.m{background:var(--dma);color:#fff}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.acts .btn{margin:0}
+.btn.sec{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.cal .t{text-decoration:underline 3px;text-underline-offset:4px}
+.cal .sel{outline:3px solid var(--ink);outline-offset:2px}
+.cal .x{visibility:hidden}
+.det{background:var(--card);border-radius:22px;padding:18px;margin-top:14px}
+.det h3{font-size:20px;text-transform:none}
+.det ul{margin:10px 0 0;padding:0;list-style:none}
+.det li{padding:8px 0;border-top:1px solid var(--line)}
+.det li:first-child{border:0}
+.det .btn{margin-top:10px;font-size:15px;padding:10px 18px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px}
+.stats div{background:var(--card);border-radius:18px;padding:12px}
+.stats b{display:block;font-size:30px;font-weight:800;line-height:1.1}
+.stats small{color:var(--mut);font-size:13px}
+/* session */
+#ses{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--rf);color:#241000;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));overflow-y:auto}
+#ses.dma{background:var(--dma);color:#fff}
+#ses .in{max-width:640px;width:100%;margin:0 auto;display:flex;flex-direction:column;flex:1;gap:10px}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sh small{font-weight:600;font-size:15px}
+.sh .ico{background:rgba(255,255,255,.25)}
+.prog{display:flex;gap:4px}
+.prog i{flex:1;height:6px;border-radius:6px;background:rgba(255,255,255,.35)}
+.prog i.ok{background:currentColor}
+.prog i.now{background:#fff}
+.stage{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px;align-items:center;margin-block:auto 8px}
+.stage .face{width:100%;max-height:42vh}
+.clock{position:relative;display:grid;place-items:center}
+.clock svg{width:100%;max-width:230px;max-height:42vh;transform:rotate(-90deg)}
+.clock .tt{position:absolute;text-align:center}
+.clock .tt b{display:block;font-size:clamp(40px,12vw,64px);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1}
+.clock .tt small{font-size:14px;font-weight:600;opacity:.85}
+.zn h1{font-size:clamp(32px,9vw,48px);font-weight:800;letter-spacing:-.03em}
+.zn p{margin:6px 0 0;font-size:17px;max-width:34em}
+.wait{background:rgba(255,255,255,.92);color:#1c1a19;border-radius:22px;padding:16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.wait p{margin:0;font-weight:600;flex:1 1 200px}
+.wait .btn{background:var(--rf);color:#241000}
+#ses.dma .wait .btn{background:var(--dma);color:#fff}
+.ctl{margin-top:auto;display:flex;justify-content:center;align-items:center;gap:14px;padding-top:4px}
+.ctl button{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center}
+.ctl button.main{width:78px;height:78px;background:#fff;color:#1c1a19}
+.ctl svg{width:24px;height:24px}
+.ctl .main svg{width:32px;height:32px}
+.ctl .tx{font-weight:800;font-size:15px}
+.done{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:left}
+.done h1{font-size:clamp(36px,10vw,56px);font-weight:800;letter-spacing:-.03em}
+.done .btn{align-self:flex-start;background:#fff;color:#1c1a19}
+[hidden]{display:none!important}
+.pulse{animation:pl 1.6s ease-in-out infinite}
+.flow{stroke-dasharray:6 6;animation:fl 1s linear infinite}
+@keyframes pl{50%{opacity:.45}}@keyframes fl{to{stroke-dashoffset:-12}}
+@media(prefers-reduced-motion:reduce){.pulse,.flow{animation:none}}
+@media(max-width:420px){.hero{grid-template-columns:minmax(0,1fr) 96px;padding:18px}.stage{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"><header class="top"><b><img src="logo.svg" alt="" width="32" height="32">Curapell</b><span>TriPollar Stop VX2</span></header><p>Carregant la rutina…</p></main>
+<section id="ses" hidden></section>
+<nav id="nav">
+<button id="n-avui" aria-current="page">Avui</button>
+<button id="n-cal">Calendari</button>
+</nav>
+
+<script>
+{
+const STEPS=[
+{ph:'rf',z:'gd',n:'Galta dreta',m:"Cercles petits i constants sobre l'os del pòmul i la galta.",t:[240,300]},
+{ph:'rf',z:'ge',n:'Galta esquerra',m:"Cercles petits i constants sobre l'os del pòmul i la galta.",t:[240,300]},
+{ph:'rf',z:'fc',n:'Front, entre les celles',m:'Cercles petits a la zona entre les celles i el centre del front.',t:[120,120]},
+{ph:'rf',z:'fd',n:'Front, costat dret',m:'Cercles per la meitat dreta del front, fins a la templa.',t:[60,60]},
+{ph:'rf',z:'fe',n:'Front, costat esquerre',m:"Cercles per la meitat esquerra del front, fins a la templa.",t:[60,60]},
+{ph:'rf',z:'ll',n:'Llavis',m:'Codi de barres: «infla» el llavi i fes cercles molt petits.',t:[60,120]},
+{ph:'rf',z:'cd',n:'Coll, costat dret',m:'Cercles ascendents. Evita el centre del coll (tiroides).',t:[120,180]},
+{ph:'rf',z:'ce',n:'Coll, costat esquerre',m:'Cercles ascendents. Evita el centre del coll (tiroides).',t:[120,180]},
+{ph:'rf',z:'pp',n:'Papada',m:"Cercles per tota la zona tova de sota l'os de la barbeta.",t:[120,120]},
+{ph:'dma',z:'md',n:'Mandíbula dreta',m:"Llisca lentament des de la barbeta cap a l'orella.",t:[150,150]},
+{ph:'dma',z:'me',n:'Mandíbula esquerra',m:"Llisca lentament des de la barbeta cap a l'orella.",t:[150,150]},
+{ph:'dma',z:'od',n:'Pòmul dret',m:'Moviment de ganxo cap a la templa. Aguanta 3 segons al final.',t:[120,120]},
+{ph:'dma',z:'oe',n:'Pòmul esquerre',m:'Moviment de ganxo cap a la templa. Aguanta 3 segons al final.',t:[120,120]},
+{ph:'dma',z:'pd',n:'Papada',m:"Llisca des del centre de la barbeta cap a l'angle de la mandíbula.",t:[60,120]}
+];
+const FIRST_DMA=STEPS.findIndex(s=>s.ph==='dma');
+const SHOCK_END=new Date(2027,0,28);
+const DN=['diumenge','dilluns','dimarts','dimecres','dijous','divendres','dissabte'];
+const DS=['Dg','Dl','Dt','Dc','Dj','Dv','Ds'];
+const MN=['gener','febrer','març','abril','maig','juny','juliol','agost','setembre','octubre','novembre','desembre'];
+const de=m=>/^[aeiou]/.test(MN[m])?"d'"+MN[m]:'de '+MN[m];
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const day0=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const today=()=>day0(new Date());
+const shock=d=>d<=SHOCK_END;
+const baseSes=d=>(shock(d)?[1,3,5]:[1,5]).includes(d.getDay());
+const origOf=k=>Object.keys(D.moves).find(o=>D.moves[o]===k);
+const isSes=d=>{const k=key(d);return (baseSes(d)&&!(k in D.moves))||!!origOf(k)};
+const parseK=k=>{const [a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
+function moveSes(from,to){const fk=key(from),tk=key(to),o=origOf(fk);if(o){if(o===tk)delete D.moves[o];else D.moves[o]=tk}else if(fk!==tk)D.moves[fk]=tk;save()}
+const extras=d=>{const w=d.getDay(),o=[];
+ if(w===3)o.push('Nit: Glicoisdin 15 (àcid glicòlic). Demà al matí la pell estarà més sensible.');
+ if(w===4||w===0)o.push('Matí: MartiDerm Proteum Serum (sèrum antiedat).');
+ if(w===6)o.push('Mascareta prebiòtica Primaderm Biodefense i, un cop al mes, neteja.');
+ return o};
+const fmt=s=>Math.floor(s/60)+':'+pad(s%60);
+const mins=s=>{const m=s/60;return (Number.isInteger(m)?m:m.toFixed(1).replace('.',','))+' min'};
+
+let D={hist:{},mode:'min',sound:true,moves:{}};
+try{Object.assign(D,JSON.parse(localStorage.getItem('curapell.v1')||'{}'))}catch(e){}
+if(!D.moves||typeof D.moves!=='object')D.moves={};
+const save=()=>{try{localStorage.setItem('curapell.v1',JSON.stringify(D))}catch(e){}};
+
+let S={view:'avui',idx:0,rem:null,wait:true,run:false,fin:false,cm:null,sel:null,used:0};
+let end=0,timer=null,audio=null;
+const dur=i=>STEPS[i].t[1];
+const total=()=>STEPS.reduce((a,_,i)=>a+dur(i),0);
+const needsWait=i=>STEPS[i].ph==='rf'||i===FIRST_DMA;
+
+const I={
+ prev:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>',
+ next:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>',
+ play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>',
+ pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
+ x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ l:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>',
+ r:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>',
+ snd:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
+ mute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'
+};
+
+/* Face drawn as in a mirror: the person's right side appears on the right. */
+const RF={gd:'<ellipse cx="381" cy="385" rx="40" ry="46"/>',ge:'<ellipse cx="219" cy="385" rx="40" ry="46"/>',fc:'<ellipse cx="300" cy="246" rx="24" ry="30"/>',fd:'<ellipse cx="356" cy="212" rx="34" ry="22"/>',fe:'<ellipse cx="244" cy="212" rx="34" ry="22"/>',ll:'<ellipse cx="300" cy="452" rx="58" ry="17"/>',cd:'<ellipse cx="366" cy="612" rx="19" ry="40"/>',ce:'<ellipse cx="234" cy="612" rx="19" ry="40"/>',pp:'<ellipse cx="300" cy="560" rx="64" ry="16"/>'};
+const DMA={md:['M318 536 Q410 518 438 414'],me:['M282 536 Q190 518 162 414'],od:['M362 425 Q420 412 425 350 Q428 310 440 296'],oe:['M238 425 Q180 412 175 350 Q172 310 160 296'],pd:['M306 563 Q372 560 410 502','M294 563 Q228 560 190 502']};
+function face(z,ph,col){
+ const c=col||(ph==='dma'?'var(--dma)':'var(--rf)');
+ let hl='';
+ if(RF[z])hl=`<g fill="${c}" opacity=".62" class="pulse">${RF[z]}</g>`;
+ if(DMA[z])hl=DMA[z].map(p=>`<path d="${p}" fill="none" stroke="${c}" stroke-width="13" stroke-linecap="round" class="flow" marker-end="url(#ar${ph})"/>`).join('');
+ return `<svg class="face" viewBox="40 60 520 680" role="img" aria-label="Zona: ${z?STEPS.find(s=>s.z===z).n:'cara'}">
+<defs><marker id="ar${ph}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="2.6" markerHeight="2.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>
+<clipPath id="rc"><rect x="40" y="60" width="520" height="680" rx="40"/></clipPath></defs>
+<g clip-path="url(#rc)"><image href="face.jpg" x="0" y="0" width="600" height="800"/>
+${hl}
+<text x="536" y="718" font-size="28" font-weight="700" text-anchor="end" fill="#5e5650">Dreta</text>
+<text x="64" y="718" font-size="28" font-weight="700" fill="#5e5650">Esquerra</text></g>
+</svg>`}
+
+const app=document.getElementById('app'),ses=document.getElementById('ses'),nav=document.getElementById('nav');
+
+function nextSession(from){let d=from;for(let i=0;i<14;i++){if(isSes(d))return d;d=addD(d,1)}return d}
+function dateTxt(d){return DN[d.getDay()]+' '+d.getDate()+' '+de(d.getMonth())}
+
+function home(){
+ const t=today(),k=key(t),doneT=!!D.hist[k],ses_=isSes(t),nx=nextSession(addD(t,1));
+ const inProg=S.used>0&&!S.fin;
+ const head=inProg?'Sessió a mitges':doneT?'Sessió feta':ses_?'Avui toca sessió':'Avui descans';
+ const sub=inProg?`Vas pel pas ${S.idx+1} de ${STEPS.length}: ${STEPS[S.idx].n}.`:
+  doneT?`Molt bé. La propera és ${dateTxt(nx)}, al matí.`:
+  ses_?`${dateTxt(t)[0].toUpperCase()+dateTxt(t).slice(1)}, al matí. Uns ${Math.round(total()/60)} minuts.`:
+  `La propera sessió és ${dateTxt(nx)}, al matí.`;
+ const rest=!inProg&&(doneT||!ses_);
+ const mon=addD(t,-((t.getDay()+6)%7));
+ const week=[...Array(7)].map((_,i)=>{const d=addD(mon,i),c=[isSes(d)?'s':'',D.hist[key(d)]?'d':'',isSes(d)&&!shock(d)?'m':'',+d===+t?'t':''].join(' ');return `<div class="${c}">${DS[d.getDay()]}<b>${d.getDate()}</b><i></i></div>`}).join('');
+ const max=300;
+ const rows=ph=>STEPS.map((s,i)=>s.ph!==ph?'':`<div class="row"><span>${s.n}</span><em>${mins(s.t[1])}</em><div class="bar"><u style="width:${dur(i)/max*100}%;background:var(--${ph})"></u></div></div>`).join('');
+ const sum=ph=>mins(STEPS.reduce((a,s,i)=>a+(s.ph===ph?dur(i):0),0));
+ app.innerHTML=`<header class="top"><b><img src="logo.svg" alt="" width="32" height="32">Curapell</b><span>TriPollar Stop VX2</span></header>
+<section class="hero${rest?' rest':''}"><div><h1>${head}</h1><p>${sub}</p>
+<div class="go"><button class="btn" id="start">${I.play}${inProg?'Continua':doneT?'Repeteix':'Comença'}</button></div></div>
+${face(rest?null:'gd','rf','var(--rf)')}</section>
+<h2>Aquesta setmana</h2><div class="week">${week}</div>
+<p class="note">${shock(t)?'Fase de xoc: dilluns, dimecres i divendres fins al 28 de gener.':'Fase de manteniment: dilluns i divendres.'}</p>
+<h2>La rutina, pas a pas</h2>
+<div class="grp"><h3>Pas 1 · Radiofreqüència, llum taronja</h3><small>${sum('rf')}</small></div>
+<p class="note" style="margin-top:0">Escalfa el col·lagen. Compta el temps només quan la llum ja és taronja.</p>${rows('rf')}
+<div class="grp"><h3>Pas 2 · DMA / Lifting, llum blava</h3><small>${sum('dma')}</small></div>
+<p class="note" style="margin-top:0">Gimnàstica muscular. Aquí no esperes la llum taronja, només segueixes el rellotge.</p>${rows('dma')}
+<h2>Calendari de fases</h2>
+<div class="phase"><div style="background:var(--rfs)"><b>Fase de xoc</b><small>Fins al 28 de gener · Dl, Dc i Dv al matí · 3 per setmana</small></div>
+<div style="background:var(--dmas)"><b>Manteniment</b><small>Des del 29 de gener, tot l'any · Dl i Dv al matí · 2 per setmana</small></div></div>
+<p class="note">Dilluns i divendres deixen 3 o 4 dies de recuperació, eviten el dijous després de l'àcid glicòlic i respecten el sèrum de dijous i diumenge i la mascareta del dissabte.</p>`;
+ document.getElementById('start').onclick=()=>{unlock();if(S.fin||(!inProg))resetSes();openSes()};
+}
+
+function cal(){
+ const t=today();
+ if(!S.cm)S.cm=[t.getFullYear(),t.getMonth()];
+ const [y,m]=S.cm,first=new Date(y,m,1),off=(first.getDay()+6)%7,n=new Date(y,m+1,0).getDate();
+ const sel=S.sel?new Date(S.sel[0],S.sel[1],S.sel[2]):t;
+ let cells=['Dl','Dt','Dc','Dj','Dv','Ds','Dg'].map(h=>`<div class="h">${h}</div>`).join('')+'<button class="x" tabindex="-1" aria-hidden="true"></button>'.repeat(off);
+ let plan=0,done=0;
+ for(let i=1;i<=n;i++){const d=new Date(y,m,i),s=isSes(d),dn=!!D.hist[key(d)];if(s)plan++;if(dn)done++;
+  cells+=`<button data-d="${i}" class="${[s?'s':'',dn?'d':'',s&&!shock(d)?'m':'',s&&!dn&&d>=t?'mv':'',+d===+t?'t':'',+d===+sel?'sel':''].join(' ')}" aria-label="${dateTxt(d)}${s?', sessió':''}${dn?', feta':''}">${i}<i></i></button>`}
+ const sS=isSes(sel),dn=D.hist[key(sel)],ex=extras(sel);
+ const sk=key(sel),org=origOf(sk),gone=D.moves[sk];
+ const items=(sS?[`Matí: TriPollar Stop VX2 · ${shock(sel)?'fase de xoc':'manteniment'}${dn?' · feta en '+mins(Math.round(dn.d/30)*30):''}`]:[])
+  .concat(org?[`Sessió moguda des de ${dateTxt(parseK(org))}.`]:[])
+  .concat(gone&&!sS?[`La sessió d'aquest dia s'ha mogut a ${dateTxt(parseK(gone))}.`]:[])
+  .concat(sS&&org&&sel.getDay()===4?['Atenció: el dijous la pell està més fina i sensible després de l\'àcid glicòlic de dimecres a la nit.']:[])
+  .concat(sS&&org&&sel.getDay()===6?['Atenció: el dissabte és el dia de la mascareta prebiòtica.']:[])
+  .concat(ex);
+ const okDay=d=>!isSes(d)&&d>=t;
+ const canMv=sS&&!dn&&sel>=t;
+ const streak=Object.keys(D.hist).length;
+ app.innerHTML=`<header class="top"><b><img src="logo.svg" alt="" width="32" height="32">Curapell</b><span>TriPollar Stop VX2</span></header>
+<div class="mhead"><h1>${MN[m]} ${y}</h1><div><button class="ico" id="pm" aria-label="Mes anterior">${I.l}</button><button class="ico" id="nm" aria-label="Mes següent">${I.r}</button></div></div>
+<div class="cal" id="grid">${cells}</div>
+<div class="det"><h3>${dateTxt(sel)[0].toUpperCase()+dateTxt(sel).slice(1)}</h3>
+<ul>${items.length?items.map(x=>`<li>${x}</li>`).join(''):'<li>Dia de descans per a la pell.</li>'}</ul>
+<div class="acts">${sS&&sel<=t?`<button class="btn" id="tog">${dn?'Desmarca la sessió':'Marca com a feta'}</button>`:''}
+${canMv?`<button class="btn sec" id="mb"${okDay(addD(sel,-1))?'':' disabled'}>Un dia abans</button><button class="btn sec" id="ma"${okDay(addD(sel,1))?'':' disabled'}>Un dia després</button>`:''}
+${org&&!dn?`<button class="btn sec" id="rs">Torna al dia original</button>`:''}</div></div>
+<div class="stats"><div><b>${plan}</b><small>sessions aquest mes</small></div><div><b>${done}</b><small>fetes aquest mes</small></div><div><b>${streak}</b><small>fetes en total</small></div></div>
+<p class="note">Mantén premut un dia de sessió i arrossega'l a un altre dia per canviar-lo. Requadre taronja: sessió de fase de xoc. Requadre blau: manteniment. Ple: sessió feta.</p>`;
+ document.getElementById('pm').onclick=()=>{S.cm=m?[y,m-1]:[y-1,11];S.sel=null;cal()};
+ document.getElementById('nm').onclick=()=>{S.cm=m<11?[y,m+1]:[y+1,0];S.sel=null;cal()};
+ const g=document.getElementById('grid');let dr=null;
+ const valid=b=>b&&okDay(new Date(y,m,+b.dataset.d));
+ g.onpointerdown=e=>{const b=e.target.closest('button.mv');if(!b)return;dr={b,x:e.clientX,y:e.clientY,gh:null,over:null};try{b.setPointerCapture(e.pointerId)}catch(_){}};
+ g.onpointermove=e=>{if(!dr)return;
+  if(!dr.gh){if(Math.hypot(e.clientX-dr.x,e.clientY-dr.y)<8)return;dr.gh=document.createElement('div');dr.gh.className='ghost'+(dr.b.classList.contains('m')?' m':'');dr.gh.textContent=dr.b.dataset.d;document.body.appendChild(dr.gh);dr.b.classList.add('lift');vib(15)}
+  dr.gh.style.left=e.clientX+'px';dr.gh.style.top=e.clientY+'px';
+  const h=document.elementFromPoint(e.clientX,e.clientY),tb=h&&h.closest('#grid button[data-d]'),ok=valid(tb)?tb:null;
+  if(dr.over!==ok){dr.over&&dr.over.classList.remove('over');ok&&ok.classList.add('over');dr.over=ok}};
+ g.onpointerup=e=>{if(!dr)return;const d0=dr;dr=null;
+  if(d0.gh){d0.gh.remove();if(d0.over){moveSes(new Date(y,m,+d0.b.dataset.d),new Date(y,m,+d0.over.dataset.d));S.sel=[y,m,+d0.over.dataset.d];vib(30)}cal();return}
+  S.sel=[y,m,+d0.b.dataset.d];cal()};
+ g.onpointercancel=()=>{if(dr){dr.gh&&dr.gh.remove();dr.over&&dr.over.classList.remove('over');dr.b.classList.remove('lift');dr=null}};
+ g.onclick=e=>{const b=e.target.closest('button[data-d]');if(b&&(!b.classList.contains('mv')||e.detail===0)){S.sel=[y,m,+b.dataset.d];cal()}};
+ const mvTo=n=>{const to=addD(sel,n);moveSes(sel,to);S.sel=[to.getFullYear(),to.getMonth(),to.getDate()];S.cm=[to.getFullYear(),to.getMonth()];cal()};
+ const $b=id=>document.getElementById(id);
+ if($b('mb'))$b('mb').onclick=()=>mvTo(-1);
+ if($b('ma'))$b('ma').onclick=()=>mvTo(1);
+ if($b('rs'))$b('rs').onclick=()=>{const o=parseK(org);delete D.moves[org];save();S.sel=[o.getFullYear(),o.getMonth(),o.getDate()];S.cm=[o.getFullYear(),o.getMonth()];cal()};
+ const tg=document.getElementById('tog');
+ if(tg)tg.onclick=()=>{const k=key(sel);if(D.hist[k])delete D.hist[k];else D.hist[k]={d:total(),at:Date.now()};save();cal()};
+}
+
+function show(v){
+ S.view=v;
+ if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);
+ const s=v==='sessio';
+ ses.hidden=!s;app.hidden=s;nav.hidden=s;
+ document.getElementById('n-avui').setAttribute('aria-current',v==='avui'?'page':'false');
+ document.getElementById('n-cal').setAttribute('aria-current',v==='calendari'?'page':'false');
+ if(v==='avui')home();else if(v==='calendari')cal();else renderSes();
+ snap();
+}
+
+/* ---------- session ---------- */
+function resetSes(){S.idx=0;S.rem=dur(0);S.wait=true;S.run=false;S.fin=false;S.used=0}
+function openSes(){if(S.rem==null)S.rem=dur(S.idx);show('sessio');lock()}
+function renderSes(){
+ if(S.rem==null)S.rem=dur(S.idx);
+ const st=STEPS[S.idx];
+ ses.className=st.ph;
+ if(S.fin){ses.className='rf';ses.innerHTML=`<div class="in"><div class="sh"><small>Sessió completada</small><button class="ico" id="cls" aria-label="Tanca">${I.x}</button></div>
+<div class="done">${face(null,'rf')}<h1>Rutina feta</h1><p>${mins(Math.round(S.used/30)*30)} de tractament. Queda registrada al calendari. Recorda la protecció solar si surts.</p><button class="btn" id="home2">Tornar a l'inici</button></div></div>`;
+  document.getElementById('cls').onclick=document.getElementById('home2').onclick=()=>show('avui');return}
+ const prog=STEPS.map((_,i)=>`<i class="${i<S.idx?'ok':i===S.idx?'now':''}"></i>`).join('');
+ const C=2*Math.PI*90;
+ const wt=st.ph==='rf'?'Posa l\'aparell a la zona i espera que la llum passi de blanca a taronja.':'Canvia l\'aparell a mode DMA, llum blava. Aquí no cal esperar cap llum.';
+ ses.innerHTML=`<div class="in">
+<div class="sh"><button class="ico" id="cls" aria-label="Surt de la sessió">${I.x}</button><small>${st.ph==='rf'?'Pas 1 · Radiofreqüència':'Pas 2 · DMA / Lifting'} · ${S.idx+1}/${STEPS.length}</small><button class="ico" id="snd" aria-label="${D.sound?'Silencia':'Activa el so'}">${D.sound?I.snd:I.mute}</button></div>
+<div class="prog">${prog}</div>
+<div class="stage">${face(st.z,st.ph,st.ph==='rf'?'var(--rf)':'var(--dma)')}
+<div class="clock"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="12"/><circle id="ring" cx="100" cy="100" r="90" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="0"/></svg>
+<div class="tt"><b id="tt">${fmt(S.rem)}</b><small id="ts">${S.wait?'en espera':S.run?'en marxa':'en pausa'}</small></div></div></div>
+<div class="zn"><h1>${st.n}</h1><p>${st.m}</p></div>
+${S.wait?`<div class="wait"><p>${wt}</p><button class="btn" id="go">${st.ph==='rf'?'Ja és taronja':'Comença'}</button></div>`:''}
+<div class="ctl"><button id="prv" aria-label="Pas anterior">${I.prev}</button><button class="main" id="pp" aria-label="${S.run?'Pausa':'Inicia'}">${S.run?I.pause:I.play}</button><button id="nxt" aria-label="Pas següent">${I.next}</button><button id="add" aria-label="Afegeix 30 segons"><span class="tx">+30</span></button></div>
+</div>`;
+ ring();
+ const $=id=>document.getElementById(id);
+ $('cls').onclick=()=>{pause();show('avui')};
+ $('snd').onclick=()=>{D.sound=!D.sound;save();renderSes()};
+ if($('go'))$('go').onclick=()=>{unlock();S.wait=false;start();renderSes()};
+ $('pp').onclick=()=>{unlock();if(S.run)pause();else{S.wait=false;start()}renderSes()};
+ $('prv').onclick=()=>go(S.idx-1);
+ $('nxt').onclick=()=>go(S.idx+1);
+ $('add').onclick=()=>{S.rem+=30;if(S.run)end+=30000;tick(true)};
+}
+function ring(){const r=document.getElementById('ring');if(!r)return;const C=2*Math.PI*90;r.setAttribute('stroke-dashoffset',C*(1-S.rem/Math.max(dur(S.idx),S.rem)))}
+function start(){S.run=true;end=Date.now()+S.rem*1000;clearInterval(timer);timer=setInterval(()=>tick(),250);lock()}
+function pause(){if(S.run){S.rem=Math.max(0,Math.ceil((end-Date.now())/1000))}S.run=false;clearInterval(timer);snap()}
+let last=Date.now();
+function tick(force){
+ if(S.run){const r=Math.max(0,Math.ceil((end-Date.now())/1000));if(r!==S.rem){S.used+=Math.max(0,S.rem-r);S.rem=r}else if(!force)return}
+ const tt=document.getElementById('tt');if(tt)tt.textContent=fmt(S.rem);
+ ring();
+ if(S.run&&S.rem===10)beep(660,.08);
+ if(S.run&&S.rem<=0)stepDone();
+ snap();
+}
+function go(i){
+ if(i<0||i>=STEPS.length)return;
+ const was=S.run;clearInterval(timer);S.run=false;
+ S.idx=i;S.rem=dur(i);S.wait=needsWait(i);
+ if(!S.wait&&was)start();
+ renderSes();snap();
+}
+function stepDone(){
+ clearInterval(timer);S.run=false;
+ vib([200,100,200]);
+ if(S.idx===STEPS.length-1){chime(3);finish();return}
+ chime(2);
+ S.idx++;S.rem=dur(S.idx);S.wait=needsWait(S.idx);
+ if(!S.wait)start();
+ renderSes();
+}
+function finish(){S.fin=true;const k=key(today());D.hist[k]={d:S.used||total(),at:Date.now()};save();rel();renderSes();snap()}
+
+/* sound, vibration, screen lock */
+function unlock(){try{if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch(e){}}
+function beep(f,len,at=0){if(!D.sound||!audio)return;try{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+at;o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+len+.05)}catch(e){}}
+function chime(n){for(let i=0;i<n;i++)beep(i%2?1046:784,.35,i*.32)}
+function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+let wl=null;
+async function lock(){try{if(navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}}
+function rel(){try{wl&&wl.release()}catch(e){}wl=null}
+
+/* keep progress across reloads */
+function snap(){const h=window.claude?.hot;if(h)h.snapshot(()=>({view:S.view,idx:S.idx,rem:S.rem,wait:S.wait,fin:S.fin,used:S.used}))}
+function boot(d){
+ if(d&&typeof d.idx==='number'){Object.assign(S,{idx:d.idx,rem:d.rem,wait:d.wait,fin:d.fin,used:d.used||0,run:false})}
+ document.getElementById('n-avui').onclick=()=>show('avui');
+ document.getElementById('n-cal').onclick=()=>{S.sel=null;S.cm=null;show('calendari')};
+ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['avui','calendari','sessio'].includes(h)&&h!==S.view)show(h)});
+ const h=location.hash.slice(1)||(d&&d.view);
+ show(['avui','calendari','sessio'].includes(h)?h:'avui');
+}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
