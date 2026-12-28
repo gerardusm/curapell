@@ -1,5 +1,5 @@
 // Service worker: guarda l'app a la memòria cau perquè funcioni sense connexió.
-const CACHE = 'curapell-v1';
+const CACHE = 'curapell-v2';
 const CORE = ['./', './index.html', './face.jpg', './logo.svg', './icon.svg', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-180.png'];
 

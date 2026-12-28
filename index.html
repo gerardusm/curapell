@@ -153,8 +153,8 @@ const STEPS=[
 {ph:'rf',z:'gd',n:'Galta dreta',m:"Cercles petits i constants sobre l'os del pòmul i la galta.",t:[240,300]},
 {ph:'rf',z:'ge',n:'Galta esquerra',m:"Cercles petits i constants sobre l'os del pòmul i la galta.",t:[240,300]},
 {ph:'rf',z:'fc',n:'Front, entre les celles',m:'Cercles petits a la zona entre les celles i el centre del front.',t:[120,120]},
-{ph:'rf',z:'fd',n:'Front, costat dret',m:'Cercles per la meitat dreta del front, fins a la templa.',t:[60,60]},
-{ph:'rf',z:'fe',n:'Front, costat esquerre',m:"Cercles per la meitat esquerra del front, fins a la templa.",t:[60,60]},
+{ph:'rf',z:'fd',n:'Front, costat dret',m:'Cercles per la meitat dreta del front, fins a la templa.',t:[90,90]},
+{ph:'rf',z:'fe',n:'Front, costat esquerre',m:"Cercles per la meitat esquerra del front, fins a la templa.",t:[90,90]},
 {ph:'rf',z:'ll',n:'Llavis',m:'Codi de barres: «infla» el llavi i fes cercles molt petits.',t:[60,120]},
 {ph:'rf',z:'cd',n:'Coll, costat dret',m:'Cercles ascendents. Evita el centre del coll (tiroides).',t:[120,180]},
 {ph:'rf',z:'ce',n:'Coll, costat esquerre',m:'Cercles ascendents. Evita el centre del coll (tiroides).',t:[120,180]},
@@ -199,7 +199,7 @@ let S={view:'avui',idx:0,rem:null,wait:true,run:false,fin:false,cm:null,sel:null
 let end=0,timer=null,audio=null;
 const dur=i=>STEPS[i].t[1];
 const total=()=>STEPS.reduce((a,_,i)=>a+dur(i),0);
-const needsWait=i=>STEPS[i].ph==='rf'||i===FIRST_DMA;
+const needsWait=i=>true;
 
 const I={
  prev:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>',
@@ -344,7 +344,7 @@ function renderSes(){
   document.getElementById('cls').onclick=document.getElementById('home2').onclick=()=>show('avui');return}
  const prog=STEPS.map((_,i)=>`<i class="${i<S.idx?'ok':i===S.idx?'now':''}"></i>`).join('');
  const C=2*Math.PI*90;
- const wt=st.ph==='rf'?'Posa l\'aparell a la zona i espera que la llum passi de blanca a taronja.':'Canvia l\'aparell a mode DMA, llum blava. Aquí no cal esperar cap llum.';
+ const wt=st.ph==='rf'?'Posa l\'aparell a la zona i espera que la llum passi de blanca a taronja.':S.idx===FIRST_DMA?'Canvia l\'aparell a mode DMA, llum blava. Aquí no cal esperar cap llum.':'Pausa. Col·loca l\'aparell a la nova zona i prem Continua quan estiguis a punt.';
  ses.innerHTML=`<div class="in">
 <div class="sh"><button class="ico" id="cls" aria-label="Surt de la sessió">${I.x}</button><small>${st.ph==='rf'?'Pas 1 · Radiofreqüència':'Pas 2 · DMA / Lifting'} · ${S.idx+1}/${STEPS.length}</small><button class="ico" id="snd" aria-label="${D.sound?'Silencia':'Activa el so'}">${D.sound?I.snd:I.mute}</button></div>
 <div class="prog">${prog}</div>
@@ -352,7 +352,7 @@ function renderSes(){
 <div class="clock"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="12"/><circle id="ring" cx="100" cy="100" r="90" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="0"/></svg>
 <div class="tt"><b id="tt">${fmt(S.rem)}</b><small id="ts">${S.wait?'en espera':S.run?'en marxa':'en pausa'}</small></div></div></div>
 <div class="zn"><h1>${st.n}</h1><p>${st.m}</p></div>
-${S.wait?`<div class="wait"><p>${wt}</p><button class="btn" id="go">${st.ph==='rf'?'Ja és taronja':'Comença'}</button></div>`:''}
+${S.wait?`<div class="wait"><p>${wt}</p><button class="btn" id="go">${st.ph==='rf'?'Ja és taronja':S.idx===FIRST_DMA?'Comença':'Continua'}</button></div>`:''}
 <div class="ctl"><button id="prv" aria-label="Pas anterior">${I.prev}</button><button class="main" id="pp" aria-label="${S.run?'Pausa':'Inicia'}">${S.run?I.pause:I.play}</button><button id="nxt" aria-label="Pas següent">${I.next}</button><button id="add" aria-label="Afegeix 30 segons"><span class="tx">+30</span></button></div>
 </div>`;
  ring();

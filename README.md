@@ -4,7 +4,7 @@ Webapp (PWA) per seguir la rutina facial amb l'aparell TriPollar Stop VX2: passo
 
 ## Funcions
 - **Avui:** indica si toca sessió i permet començar la rutina (temps màxims del protocol, uns 35 min).
-- **Sessió guiada:** 14 passos (radiofreqüència amb llum taronja i DMA amb llum blava), temporitzador, avís sonor, +30 s i navegació entre passos.
+- **Sessió guiada:** 14 passos (radiofreqüència amb llum taronja i DMA amb llum blava, amb pausa i botó «Continua» entre passos), temporitzador, avís sonor, +30 s i navegació entre passos.
 - **Calendari:** fase de xoc (Dl, Dc, Dv fins al 28 de gener de 2027) i manteniment (Dl i Dv). Les sessions es poden moure arrossegant-les.
 - **Instal·lable:** al mòbil Android, obre la web amb Chrome i tria «Instal·la l'aplicació». Funciona sense connexió.
 
